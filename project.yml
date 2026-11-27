@@ -1,0 +1,17 @@
+name: HapticMusic
+options:
+  deploymentTarget:
+    iOS: "17.0"
+
+targets:
+  HapticMusic:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kratoslettanie.hapticmusic
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Haptic Music
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.0"
