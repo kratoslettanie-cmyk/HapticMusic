@@ -1,3 +1,4 @@
+﻿import MediaPlayer
 import SwiftUI
 import AVFoundation
 import CoreHaptics
@@ -51,6 +52,25 @@ final class MusicPlayer: ObservableObject {
             try FileManager.default.copyItem(at: url, to: local)
             file = try AVAudioFile(forReading: local)
             title = url.deletingPathExtension().lastPathComponent
+            errorMessage = ""
+            play()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+
+    func loadMediaItem(_ item: MPMediaItem) {
+        stop()
+
+        guard let url = item.assetURL else {
+            errorMessage = "Ce morceau est inaccessible ou protege."
+            return
+        }
+
+        do {
+            file = try AVAudioFile(forReading: url)
+            title = item.title ?? "Titre inconnu"
             errorMessage = ""
             play()
         } catch {
@@ -217,10 +237,21 @@ final class MusicPlayer: ObservableObject {
 struct ContentView: View {
     @StateObject private var music = MusicPlayer()
     @State private var importing = false
+    @State private var showLibrary = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
+
+                Button {
+                    showLibrary = true
+                } label: {
+                    Label("Ma bibliothèque", systemImage: "music.note.list")
+                }
+                .buttonStyle(.borderedProminent)
+                .sheet(isPresented: $showLibrary) {
+                    MusicLibraryView(music: music)
+                }
 
                 Text("Haptic Music")
                     .font(.largeTitle.bold())
@@ -283,11 +314,11 @@ struct ContentView: View {
                     isOn: $music.enabled
                 )
 
-                Text("Intensité : \(Int(music.intensity * 100)) %")
+                Text("IntensitÃ© : \(Int(music.intensity * 100)) %")
 
                 Slider(value: $music.intensity, in: 0...1)
 
-                Text("Sensibilité : \(Int(music.sensitivity * 100)) %")
+                Text("SensibilitÃ© : \(Int(music.sensitivity * 100)) %")
 
                 Slider(value: $music.sensitivity, in: 0...1)
 
@@ -312,3 +343,6 @@ struct ContentView: View {
         }
     }
 }
+
+
+

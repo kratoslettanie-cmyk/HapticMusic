@@ -1,4 +1,4 @@
-name: HapticMusic
+﻿name: HapticMusic
 options:
   deploymentTarget:
     iOS: "17.0"
@@ -15,3 +15,5 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Haptic Music
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SWIFT_VERSION: "5.0"
+        INFOPLIST_KEY_NSAppleMusicUsageDescription: 'Acces a votre bibliotheque musicale.'
+
