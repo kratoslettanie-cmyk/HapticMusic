@@ -35,6 +35,25 @@ final class AppleMusicSync: ObservableObject {
 
                 do {
                     self.engine = try CHHapticEngine()
+                    self.engine?.isAutoShutdownEnabled = false
+
+                    self.engine?.stoppedHandler = { [weak self] reason in
+                        DispatchQueue.main.async {
+                            self?.status = "Moteur arrete : \(reason.rawValue)"
+                        }
+                    }
+
+                    self.engine?.resetHandler = { [weak self] in
+                        DispatchQueue.main.async {
+                            guard let self, self.active else { return }
+                            do {
+                                try self.engine?.start()
+                                self.status = "Moteur redemarre"
+                            } catch {
+                                self.status = error.localizedDescription
+                            }
+                        }
+                    }
                     try self.engine?.start()
                 } catch {
                     self.status = error.localizedDescription
@@ -72,6 +91,18 @@ final class AppleMusicSync: ObservableObject {
         envelope = []
         lastIndex = -1
         status = "Desactive"
+    }
+
+    func recoverEngine() {
+        guard active else { return }
+
+        do {
+            try engine?.start()
+            lastIndex = -1
+            status = "Synchronisation reprise"
+        } catch {
+            status = error.localizedDescription
+        }
     }
 
     private func update() {
@@ -315,5 +346,15 @@ struct AppleMusicSyncView: View {
             Spacer()
         }
         .padding(28)
+        .onReceive(NotificationCenter.default.publisher(
+            for: UIApplication.didBecomeActiveNotification
+        )) { _ in
+            sync.recoverEngine()
+        }
+        .onDisappear {
+            sync.stop()
+        }
     }
 }
+
+
