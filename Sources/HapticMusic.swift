@@ -237,6 +237,7 @@ final class MusicPlayer: ObservableObject {
 struct ContentView: View {
     @StateObject private var music = MusicPlayer()
     @State private var importing = false
+    @State private var showAppleSync = false
     @State private var showLibrary = false
 
     var body: some View {
@@ -251,6 +252,18 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .sheet(isPresented: $showLibrary) {
                     MusicLibraryView(music: music)
+                }
+
+                Button {
+                    music.stop()
+                    showAppleSync = true
+                } label: {
+                    Label("Synchroniser avec Apple Musique", systemImage: "waveform")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.pink)
+                .sheet(isPresented: $showAppleSync) {
+                    AppleMusicSyncView()
                 }
 
                 Text("Haptic Music")
@@ -343,6 +356,7 @@ struct ContentView: View {
         }
     }
 }
+
 
 
 
